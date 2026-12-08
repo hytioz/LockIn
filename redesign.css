@@ -405,10 +405,10 @@ h2, h3 { color: var(--text); }
   .mobile-bottom-nav { display: none !important; }
   .app-shell { display: block; min-height: 100vh; }
   .sidebar { position: fixed; z-index: 32; inset: 0 auto 0 0; width: min(270px,84vw); height: 100dvh; max-height: 100dvh; transform: none; flex-basis: auto; overflow-x: hidden; overflow-y: auto; transition: width 180ms ease, transform 180ms ease; }
-  .sidebar.collapsed { width: 58px; transform: none; box-shadow: none; }
+  .sidebar.collapsed { width: 0 !important; min-width: 0; padding: 0 !important; border: 0 !important; overflow: hidden; transform: none; box-shadow: none; }
   .sidebar.collapsed .brand { display: flex; justify-content: center; padding: 10px 4px; }
   .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-item span, .sidebar.collapsed .sidebar-quest, .sidebar.collapsed .profile-copy, .sidebar.collapsed .profile-row > .icon-button { display: none !important; }
-  .sidebar.collapsed .sidebar-collapse { display: grid; margin: 0 !important; }
+  .sidebar.collapsed > * { display: none !important; }
   .sidebar.collapsed .nav-list { padding: 8px 5px; }
   .sidebar.collapsed .nav-item { width: 44px; height: 42px; justify-content: center; padding: 0; margin: 2px auto; }
   .sidebar.collapsed .profile-row { justify-content: center; padding: 12px 0; }
@@ -427,6 +427,21 @@ h2, h3 { color: var(--text); }
   .overview-daily-column small { padding-bottom: 4px; color: var(--muted); font-size: 7px; white-space: nowrap; }
   .color-theme .overview-daily-column i { background: var(--purple); }
 }
+
+/* One navigation trigger; mobile rail fully closes when collapsed. */
+@media (max-width: 800px) {
+  .sidebar.collapsed { width: 0 !important; min-width: 0; padding: 0 !important; border: 0 !important; overflow: hidden; }
+  .sidebar.collapsed > * { display: none !important; }
+  .main-area { margin-left: 0 !important; }
+  .topbar { position: sticky; z-index: 40; }
+  .collapse-button { position: relative; z-index: 41; }
+}
+.mobile-bottom-nav { display: none !important; }
+.password-input-wrap { position: relative; }
+.password-input-wrap .input { padding-right: 42px; }
+.password-visibility { position: absolute; top: 50%; right: 7px; width: 30px; height: 30px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
+.password-visibility:hover { background: var(--card2); color: var(--text); }
+.password-visibility svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
@@ -757,10 +772,10 @@ h2, h3 { color: var(--text); }
   .mobile-bottom-nav { display: none !important; }
   .app-shell { display: block; min-height: 100vh; }
   .sidebar { position: fixed; z-index: 32; inset: 0 auto 0 0; width: min(270px,84vw); height: 100dvh; max-height: 100dvh; transform: none; flex-basis: auto; overflow-x: hidden; overflow-y: auto; transition: width 180ms ease, transform 180ms ease; }
-  .sidebar.collapsed { width: 58px; transform: none; box-shadow: none; }
+  .sidebar.collapsed { width: 0 !important; min-width: 0; padding: 0 !important; border: 0 !important; overflow: hidden; transform: none; box-shadow: none; }
   .sidebar.collapsed .brand { display: flex; justify-content: center; padding: 10px 4px; }
   .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-item span, .sidebar.collapsed .sidebar-quest, .sidebar.collapsed .profile-copy, .sidebar.collapsed .profile-row > .icon-button { display: none !important; }
-  .sidebar.collapsed .sidebar-collapse { display: grid; margin: 0 !important; }
+  .sidebar.collapsed > * { display: none !important; }
   .sidebar.collapsed .nav-list { padding: 8px 5px; }
   .sidebar.collapsed .nav-item { width: 44px; height: 42px; justify-content: center; padding: 0; margin: 2px auto; }
   .sidebar.collapsed .profile-row { justify-content: center; padding: 12px 0; }
