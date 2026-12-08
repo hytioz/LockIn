@@ -796,3 +796,30 @@ h2, h3 { color: var(--text); }
   .overview-daily-column small { padding-bottom: 4px; color: var(--muted); font-size: 7px; white-space: nowrap; }
   .color-theme .overview-daily-column i { background: var(--purple); }
 }
+
+.brand-mark img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+
+.auth-wordmark img, .brand-wordmark img { display: block; width: 42px; height: 42px; object-fit: contain; margin: 0 auto; }
+.brand-wordmark img { width: 30px; height: 30px; margin: 0; }
+
+
+/* Settings navigation and mobile header controls */
+.settings-nav { align-content: start; gap: 18px; }
+.settings-nav-group { display: grid; gap: 4px; }
+.settings-nav-label { padding: 3px 10px 5px; color: var(--faint); font-size: 9px; font-weight: 600; letter-spacing: 1.1px; }
+.settings-section { scroll-margin-top: 86px; }
+.settings-display-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .settings-display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+  .top-actions .language-switch, .top-actions [data-action="theme-toggle"] { display: none !important; }
+  .top-actions .streak-pill { display: flex !important; }
+  .settings-nav { display: flex; align-items: center; gap: 3px; }
+  .settings-nav-group { display: contents; }
+  .settings-nav-label { display: none; }
+  .settings-display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .top-actions .streak-pill { height: 27px; padding: 0 6px; gap: 4px; }
+  .top-actions .streak-pill span { display: none; }
+  .settings-display-grid { grid-template-columns: minmax(0, 1fr); }
+}

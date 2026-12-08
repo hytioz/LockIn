@@ -47,6 +47,7 @@
     'Start or resume timer':'Démarrer ou reprendre le minuteur','Reset timer':'Réinitialiser le minuteur','Pause timer':'Mettre le minuteur en pause','Stop timer':'Arrêter le minuteur'
   });
   Object.assign(fr, {
+    'PREFERENCES':'PRÃ‰FÃ‰RENCES','Timer':'Minuteur','Goals':'Objectifs','Account':'Compte','Data':'DonnÃ©es','LANGUAGE':'LANGUE','English':'Anglais','FranÃ§ais':'FranÃ§ais','COLOR THEME':'THÃˆME DE COULEUR','Monochrome (default)':'Monochrome (par dÃ©faut)','Color':'Couleur','PROOF TYPE (OPTIONAL)':'TYPE DE PREUVE (FACULTATIF)',
     'Sort by':'Trier par','Hours tracked':'Heures suivies','Name A-Z':'Nom A-Z','Name Z-A':'Nom Z-A',
     'Notifications':'Notifications','You’re all caught up.':'Tout est à jour.','Youâ€™re all caught up.':'Tout est à jour.','Aucune notification pour le moment.':'Aucune notification pour le moment.',
     'Comments':'Commentaires','Start the conversation.':'Lancez la conversation.','Write a comment...':'Écrire un commentaire…','Comment':'Commenter','Open comments':'Ouvrir les commentaires'
