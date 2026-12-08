@@ -63,6 +63,7 @@
   let accountStore=loadAccountStore();
   const supabaseConfig=window.LOCKIN_SUPABASE_CONFIG||{};
   const cloudClient=window.supabase?.createClient&&supabaseConfig.url&&supabaseConfig.anonKey?window.supabase.createClient(supabaseConfig.url,supabaseConfig.anonKey):null;
+  const proofFileSelections=new WeakMap();
   const SESSION_EVIDENCE_BUCKET='lockin-session-evidence';
   const SHARED_EVIDENCE_BUCKET='lockin-shared-evidence';
   const AVATAR_BUCKET='lockin-avatars';
@@ -1207,11 +1208,17 @@
     const timer=state.timer,data=new FormData(form),duration=Math.round(Number(data.get('durationMinutes'))*60),date=localDate(new Date());
     if(!Number.isFinite(duration)||duration<30||duration>86400){toast('Enter a session between 30 seconds and 24 hours.','error');return;}
     if(duration>dailyRemainingSeconds(date)){toast('The daily focus limit is 24 hours. Reduce the duration before saving.','error');return;}
-    const id=crypto.randomUUID?.()||String(Date.now()),proof=await collectSessionProof(form,id);if(!proof)return;
-    const startedAt=timer.startedAt||Date.now()-duration*1000,endedAt=Date.now(),xp=sessionXp(duration),rating=Number(data.get('rating'))||null;
-    const pauseDurationMs=(timer.pauseDurationMs||0)+(timer.pauseStartedAt?Math.max(0,Date.now()-timer.pauseStartedAt):0);
-    const session={id,title:String(data.get('title')||'Focus session').trim(),projectId:String(data.get('projectId')||''),category:String(data.get('category')||'Deep work'),notes:String(data.get('accomplished')||''),duration,xp,startedAt,endedAt,date,pauses:timer.pauses||0,pauseDuration:Math.min(2147483647,Math.floor(pauseDurationMs/1000)),rating,journal:{accomplished:String(data.get('accomplished')||''),learned:'',next:'',rating},isPublic:!!state.settings.autoShareSessions,shareProofPublic:false,...proof};
-    state.sessions.push(session);state.timer=null;save();const unlocked=checkAchievements();maybeCompleteQuests();save();closeModal();render();showCompletion(session,unlocked,levelInfo());publishSessionByDefault(session);
+    const submit=form.querySelector('button[type="submit"]'),submitMarkup=submit?.innerHTML;
+    if(submit?.disabled)return;
+    if(submit){submit.disabled=true;submit.textContent='Saving session…';}
+    const restoreSubmit=()=>{if(submit?.isConnected){submit.disabled=false;submit.innerHTML=submitMarkup;}};
+    try{
+      const id=crypto.randomUUID?.()||String(Date.now()),proof=await collectSessionProof(form,id);if(!proof){restoreSubmit();return;}
+      const startedAt=timer.startedAt||Date.now()-duration*1000,endedAt=Date.now(),xp=sessionXp(duration),rating=Number(data.get('rating'))||null;
+      const pauseDurationMs=(timer.pauseDurationMs||0)+(timer.pauseStartedAt?Math.max(0,Date.now()-timer.pauseStartedAt):0);
+      const session={id,title:String(data.get('title')||'Focus session').trim(),projectId:String(data.get('projectId')||''),category:String(data.get('category')||'Deep work'),notes:String(data.get('accomplished')||''),duration,xp,startedAt,endedAt,date,pauses:timer.pauses||0,pauseDuration:Math.min(2147483647,Math.floor(pauseDurationMs/1000)),rating,journal:{accomplished:String(data.get('accomplished')||''),learned:'',next:'',rating},isPublic:!!state.settings.autoShareSessions,shareProofPublic:false,...proof};
+      state.sessions.push(session);state.timer=null;save();const unlocked=checkAchievements();maybeCompleteQuests();save();closeModal();render();showCompletion(session,unlocked,levelInfo());publishSessionByDefault(session);
+    }catch(error){console.error('Could not save focus session:',error);restoreSubmit();toast('Could not save the session. Please try again.','error');}
   }
   async function saveEditedSession(form){
     const session=state.sessions.find(item=>String(item.id)===String(form.dataset.id));if(!session)return;
