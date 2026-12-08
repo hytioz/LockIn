@@ -442,6 +442,8 @@ h2, h3 { color: var(--text); }
 .password-visibility { position: absolute; top: 50%; right: 7px; width: 30px; height: 30px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
 .password-visibility:hover { background: var(--card2); color: var(--text); }
 .password-visibility svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.recovery-title { margin: 0 0 6px; color: var(--text); font-size: 18px; font-weight: 550; text-align: center; }
+.recovery-copy { margin: 0 0 20px; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
 #profile-setup-photo { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
