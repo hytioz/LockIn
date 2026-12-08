@@ -712,3 +712,16 @@ h2, h3 { color: var(--text); }
 .color-theme .activity-map .heat-cell[data-level="3"], .color-theme .heatmap .heat-cell[data-level="3"] { background: var(--activity-3) !important; border-color: var(--activity-border) !important; }
 .color-theme .activity-map .heat-cell[data-level="4"], .color-theme .heatmap .heat-cell[data-level="4"] { background: var(--activity-4) !important; border-color: var(--activity-border) !important; }
 @media (max-width: 900px) { .overview-top-grid { grid-template-columns: minmax(0,1fr); } .overview-top-grid > * { min-height: 0; } .session-notepad { min-height: 260px; } }
+@media (max-width: 620px) {
+  .focus-overview { display: none; }
+  .overview-top-grid { display: block; }
+  .session-notepad { min-height: 190px; padding: 14px; }
+  .notepad-editor { min-height: 120px; resize: none; }
+  .dashboard-header { margin-bottom: 14px; }
+  .dashboard-page > section + section { margin-top: 20px; }
+  .dashboard-bottom-grid { gap: 18px; }
+  .dashboard-bottom-grid > * { min-width: 0; }
+  .dashboard-page .card { padding: 14px; }
+  .topbar .streak-pill { display: none; }
+  .mobile-bottom-nav { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
