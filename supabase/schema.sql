@@ -630,9 +630,24 @@ create table if not exists public.shared_session_comments (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null references public.shared_sessions(id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,
-  body text not null check (char_length(btrim(body)) between 1 and 500),
-  created_at timestamptz not null default now()
+  body text not null,
+  created_at timestamptz not null default now(),
+  media_type text not null default 'text',
+  gif_url text,
+  gif_preview_url text,
+  gif_width integer,
+  gif_height integer,
+  constraint shared_session_comments_media_check check (
+    (media_type = 'text' and char_length(btrim(body)) between 1 and 500
+      and gif_url is null and gif_preview_url is null and gif_width is null and gif_height is null)
+    or
+    (media_type = 'gif' and char_length(btrim(body)) between 0 and 500
+      and gif_url is not null and (gif_preview_url is null or gif_preview_url ~ '^https://')
+      and gif_width is not null and gif_height is not null
+      and gif_url ~ '^https://' and gif_width between 1 and 2048 and gif_height between 1 and 2048)
+  )
 );
+alter table public.shared_session_comments add column if not exists gif_preview_url text;
 create index if not exists shared_session_comments_session_idx
   on public.shared_session_comments (session_id, created_at);
 alter table public.shared_session_comments enable row level security;
@@ -652,10 +667,12 @@ create policy "Members comment on shared sessions"
 drop policy if exists "Members remove own session comments" on public.shared_session_comments;
 create policy "Members remove own session comments"
   on public.shared_session_comments for delete to authenticated using ((select auth.uid()) = user_id);
-create or replace function public.get_lockin_session_comments(target_session_ids uuid[])
+drop function if exists public.get_lockin_session_comments(uuid[]);
+create function public.get_lockin_session_comments(target_session_ids uuid[])
 returns table (
   id uuid, session_id uuid, user_id uuid, display_name text, avatar_url text,
-  level integer, frame_tier integer, body text, created_at timestamptz
+  level integer, frame_tier integer, body text, created_at timestamptz,
+  media_type text, gif_url text, gif_preview_url text, gif_width integer, gif_height integer
 )
 language sql
 stable
@@ -663,7 +680,8 @@ security definer
 set search_path = ''
 as $$
   select c.id, c.session_id, c.user_id, p.display_name, p.avatar_url,
-    p.level, p.frame_tier, c.body, c.created_at
+    p.level, p.frame_tier, c.body, c.created_at,
+    c.media_type, c.gif_url, c.gif_preview_url, c.gif_width, c.gif_height
   from public.shared_session_comments c
   join public.profiles p on p.id = c.user_id
   where auth.uid() is not null
@@ -1238,6 +1256,7 @@ declare
   share_id uuid;
   partner_ids uuid[] := '{}'::uuid[];
   session_description text;
+  has_proof boolean := false;
 begin
   if current_user_id is null then raise exception 'Sign in required'; end if;
   select e.value into session_data
@@ -1250,6 +1269,19 @@ begin
   if coalesce(session_data ->> 'duration', '') !~ '^[0-9]{1,12}$' then raise exception 'Invalid session'; end if;
   duration_seconds := (session_data ->> 'duration')::integer;
   if duration_seconds < 30 or duration_seconds > 86400 then raise exception 'Invalid session duration'; end if;
+
+  has_proof := (
+    session_data ->> 'proofType' = 'mental'
+    and cardinality(regexp_split_to_array(btrim(coalesce(session_data ->> 'proofSummary', '')), '\s+')) >= 50
+  ) or (
+    session_data ->> 'proofType' = 'written'
+    and (coalesce(jsonb_array_length(case when jsonb_typeof(session_data -> 'proofImages') = 'array' then session_data -> 'proofImages' else '[]'::jsonb end), 0) > 0
+      or coalesce(session_data ->> 'proofPath', '') <> '')
+  );
+  if not has_proof and not exists (
+    select 1 from public.shared_sessions s
+    where s.user_id = current_user_id and s.session_key = session_id and s.proof_type is not null
+  ) then raise exception 'Add a valid written or learning proof before sharing this session'; end if;
 
   select coalesce(array_agg(distinct member_id order by member_id), '{}'::uuid[])
     into partner_ids from unnest(coalesce(tagged_friends, '{}'::uuid[])) as chosen(member_id)
@@ -1840,3 +1872,8 @@ grant execute on function public.leave_lockin_club(uuid) to authenticated;
 grant execute on function public.delete_lockin_club(uuid) to authenticated;
 grant execute on function public.set_lockin_profile_features(text,uuid) to authenticated;
 grant execute on function public.get_lockin_profile_extras(uuid) to authenticated;
+
+grant update (pauses, pause_duration) on public.shared_sessions to authenticated;
+drop policy if exists "Owners update shared session metadata" on public.shared_sessions;
+create policy "Owners update shared session metadata" on public.shared_sessions for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
