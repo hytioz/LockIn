@@ -313,7 +313,7 @@
       const {data,error}=await cloudClient.auth.getSession();if(error)throw error;
       if(isRecovery||passwordRecoveryMode){authRestoreComplete=true;setPasswordRecoveryMode(true);if(!data.session)passwordRecoveryError='This recovery link is invalid or expired. Request a new one.';authMode='login';render();return;}
       authRestoreComplete=true;
-      if(data.session?.user)await activateCloudUser(data.session.user,state);else render();
+      if(data.session?.user){cloudUser=data.session.user;cloudReady=false;state=loadState();render();await activateCloudUser(data.session.user,state);}else render();
     }catch(error){
       console.warn('Could not restore a recovery session:',error);authRestoreComplete=true;
       if(isRecovery||passwordRecoveryMode){setPasswordRecoveryMode(true);passwordRecoveryError='This recovery link is invalid or expired.';authMode='login';}
@@ -767,7 +767,6 @@
   }
   document.addEventListener('click',event=>{if(!notificationsOpen||event.target.closest('.notification-anchor'))return;notificationsOpen=false;const popover=root.querySelector('.notification-popover'),trigger=root.querySelector('[data-action="notifications-toggle"]');if(popover)popover.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');},true);
   function render(){
-    if(!authRestoreComplete){root.innerHTML='<main class="boot-message">Loading Lock In</main>';return;}
     const light=state.settings.theme==='light';
     const colorMode=state.settings.colorMode==='color';
     const tokens=light
