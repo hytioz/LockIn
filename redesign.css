@@ -1023,6 +1023,81 @@ h2, h3 { color: var(--text); }
 .pinned-session-actions { margin-top:8px; }
 .profile-featured-club-control small, .profile-pinned-session-control small { color:var(--muted); font-size:10px; }
 .profile-featured-club-control, .profile-pinned-session-control { margin-top:14px; }
+.member-presence { display:inline-grid; width:9px; height:9px; margin-left:6px; vertical-align:middle; }
+.member-presence i { display:block; width:8px; height:8px; border-radius:50%; background:#e05252; box-shadow:0 0 0 2px color-mix(in srgb,#e05252 16%,transparent); }
+.member-presence.online i, .member-presence.working i { background:#44c477; box-shadow:0 0 0 2px color-mix(in srgb,#44c477 18%,transparent); }
+.member-presence.unavailable i { background:#8b8b92; box-shadow:none; }
+.social-member-name-line, .feed-person-name-line { display:inline-flex; align-items:center; }
+.focus-calendar-link { display:inline-flex; align-items:center; gap:7px; padding:7px 9px; border:1px solid var(--line); border-radius:7px; color:var(--text); background:var(--surface); font-size:10px; }
+.focus-calendar-link svg { width:13px; height:13px; color:var(--muted); }
+.focus-calendar-link:hover { background:var(--hover); }
+.focus-today { background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 72%,var(--text) 7%),var(--card2)); }
+.focus-today .focus-goal-line { color:var(--text); font-size:12px; font-weight:550; }
+.focus-today .focus-goal-line b { font-size:14px; }
+.focus-today .mini-progress { height:9px; background:color-mix(in srgb,var(--muted) 24%,transparent); }
+.focus-today .mini-progress i { background:var(--text); }
+.public-activity-card .activity-map { grid-template-columns:repeat(26,16px); grid-template-rows:repeat(7,16px); gap:5px; }
+.public-activity-card .activity-map .heat-cell { width:16px; height:16px; min-width:16px; min-height:16px; border-radius:4px; }
+.session-comments-dialog { width:min(700px,calc(100vw - 32px)); }
+.session-comments-modal-body { min-height:280px; max-height:min(68vh,680px); padding:4px 5px 8px; }
+.session-comments-modal .session-comment-list { max-height:min(48vh,460px); gap:0; }
+.session-comments-modal .session-comment-copy p { font-size:12px; line-height:1.55; }
+.session-comments-modal .session-comment-head b { font-size:12px; }
+.session-comments-modal .session-comment-head time { font-size:10px; }
+.session-comments-modal .session-comment-form .textarea { min-height:56px; font-size:12px; }
+@media(max-width:620px) {
+  .focus-overview { display:grid; grid-template-columns:minmax(0,1fr); min-height:0; border:0; background:transparent; overflow:visible; }
+  .focus-session { display:none; }
+  .focus-today { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; padding:15px; border:1px solid var(--line); border-radius:12px; }
+  .focus-today-head, .focus-today .mini-progress, .focus-goal-remaining, .focus-today-foot { grid-column:1/-1; }
+  .focus-today-head { display:flex; }
+  .focus-today-total { align-self:center; font-size:28px; }
+  .focus-today-foot { padding-top:9px; }
+  .public-activity-card .activity-map { grid-template-columns:repeat(26,14px); grid-template-rows:repeat(7,14px); gap:4px; }
+  .public-activity-card .activity-map .heat-cell { width:14px; height:14px; min-width:14px; min-height:14px; }
+}
+
+/* Overview uses the available space for today's goal, calendar, and notes. */
+.overview-top-grid { grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:14px; align-items:stretch; }
+.overview-top-grid > * { min-height:0; }
+.overview-summary-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0; }
+.overview-goal-panel, .overview-calendar-panel { min-width:0; min-height:202px; padding:17px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.overview-goal-panel { display:flex; flex-direction:column; justify-content:center; gap:11px; }
+.overview-panel-label { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted); font-size:10px; }
+.overview-panel-label .eyebrow, .overview-calendar-panel .eyebrow { margin:0; }
+.overview-goal-total { color:var(--text); font-size:clamp(22px,2.4vw,31px); font-weight:550; letter-spacing:-.7px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.overview-goal-total small { color:var(--muted); font-size:12px; font-weight:450; letter-spacing:0; }
+.overview-goal-line { display:flex; align-items:center; justify-content:space-between; color:var(--text); font-size:12px; }
+.overview-goal-line b { font-size:14px; font-variant-numeric:tabular-nums; }
+.overview-goal-track { height:8px; overflow:hidden; border-radius:99px; background:var(--card2); }
+.overview-goal-track i { display:block; height:100%; border-radius:inherit; background:var(--accent); }
+.overview-goal-panel > p { margin:0; color:var(--muted); font-size:10px; }
+.overview-calendar-panel { display:flex; flex-direction:column; align-items:flex-start; text-align:left; color:var(--text); cursor:pointer; transition:background .16s,border-color .16s; }
+.overview-calendar-panel:hover { background:var(--card2); border-color:color-mix(in srgb,var(--text) 20%,var(--line)); }
+.overview-calendar-icon { display:grid; place-items:center; width:34px; height:34px; margin:15px 0 11px; border:1px solid var(--line); border-radius:8px; color:var(--accent); }
+.overview-calendar-icon svg { width:18px; height:18px; }
+.overview-calendar-panel > b { font-size:12px; font-weight:550; }
+.overview-calendar-panel > small { margin-top:5px; color:var(--muted); font-size:10px; line-height:1.45; }
+.overview-calendar-link { display:flex; align-items:center; gap:6px; margin-top:auto; padding-top:12px; color:var(--text); font-size:10px; }
+.overview-calendar-link svg { width:13px; height:13px; }
+.session-notepad { min-height:202px; }
+.notification-menu-head { display:flex; align-items:center; gap:10px; }
+.notification-menu-head .notification-clear { margin-left:auto; }
+.streak-pill .lucide-flame, .streak-pill svg { color:var(--faint); transition:color .18s ease; }
+.streak-pill[data-streak-tier="active"] svg { color:#e7ad45; }
+.streak-pill[data-streak-tier="strong"] svg { color:#ef7d35; }
+.streak-pill[data-streak-tier="hot"] svg { color:#e84f36; }
+.streak-pill[data-streak-tier="legendary"] svg { color:#c53d35; }
+@media(max-width:900px) { .overview-top-grid { grid-template-columns:minmax(0,1fr); } .session-notepad { min-height:190px; } }
+@media(max-width:620px) {
+  .overview-top-grid { display:grid; gap:12px; }
+  .overview-summary-pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .overview-goal-panel, .overview-calendar-panel { min-height:180px; padding:12px; }
+  .overview-goal-total { font-size:21px; }
+  .overview-goal-total small { font-size:10px; }
+  .overview-calendar-panel > small { font-size:9px; }
+  .session-notepad { min-height:170px; }
+}
 @media(max-width:850px) {
   .clubs-overview-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
   .clubs-side-stack { gap:16px; }
