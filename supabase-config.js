@@ -3,4 +3,5 @@
 window.LOCKIN_SUPABASE_CONFIG = {
   url: 'https://xrtoukhnjcqrximldlxj.supabase.co',
   anonKey: 'sb_publishable_yL54u2-RfgpeQz_UWROomQ_mv4QDoeT',
+  gifSearchUrl: 'https://xrtoukhnjcqrximldlxj.supabase.co/functions/v1/gif-search',
 };
