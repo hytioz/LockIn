@@ -44,6 +44,8 @@ grant execute on function public.get_lockin_friends() to authenticated;
 -- Return recent activity from this account's accepted friends only. The old
 -- global top-50 list could be filled by unrelated accounts before the client
 -- had a chance to filter it.
+create index if not exists shared_sessions_owner_created_at_idx
+  on public.shared_sessions (user_id, created_at desc);
 drop function if exists public.get_lockin_social_feed();
 create function public.get_lockin_social_feed()
 returns table (
