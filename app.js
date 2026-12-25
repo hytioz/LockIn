@@ -133,24 +133,24 @@
   function dailySeconds(date){return (byDate()[date]||[]).reduce((a,s)=>a+(Number(s.duration)||0),0);}
   function weekSeconds(date=new Date()){const monday=weekStart(date),last=new Date(monday);last.setDate(last.getDate()+7);return state.sessions.reduce((a,s)=>{const t=new Date(`${sessionWorkDate(s)}T12:00:00`);return t>=monday&&t<last?a+(Number(s.duration)||0):a;},0);}
   function totalSeconds(sessions=state.sessions){return sessions.reduce((a,s)=>a+(Number(s.duration)||0),0);}
-  function productiveDates(){const cutoff=state.settings.minQualifying*60,active=Object.keys(byDate()).filter(d=>dailySeconds(d)>=cutoff);return [...new Set([...active,...(state.streakFreeze?.dates||[])])].sort();}
+  function productiveDates(){const active=Object.keys(byDate()).filter(d=>(byDate()[d]||[]).length>0);return [...new Set([...active,...(state.streakFreeze?.dates||[])])].sort();}
   function streakFreezeStatus(){
-      const earned=Math.floor(levelInfo().level/10),used=new Set((state.streakFreeze?.usedMilestones||[]).map(Number));
-      const next=Array.from({length:earned},(_,index)=>(index+1)*10).find(milestone=>!used.has(milestone));
-      return {earned,available:Math.max(0,earned-used.size),next};
+      const milestones=Array.from({length:Math.floor(levelInfo().level/25)},(_,index)=>(index+1)*25),used=new Set((state.streakFreeze?.usedMilestones||[]).map(Number));
+      const availableMilestones=milestones.filter(milestone=>!used.has(milestone));
+      return {earned:milestones.length,available:availableMilestones.length,next:availableMilestones[0]};
     }
     function processAutomaticWeekendFreezes(){
       if(!cloudUser||!state.streakFreeze)return;
       const freeze=state.streakFreeze,now=new Date(),yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);
       if(!freeze.lastCheckedDate){const initial=new Date(now);initial.setDate(initial.getDate()-3);freeze.lastCheckedDate=localDate(initial);}
       let cursor=new Date(freeze.lastCheckedDate+'T12:00:00');if(Number.isNaN(cursor.getTime()))cursor=new Date(yesterday);
-      const used=new Set((freeze.usedMilestones||[]).map(Number)),earned=Math.floor(levelInfo().level/10),dates=new Set(freeze.dates||[]);let changed=false;
+      const used=new Set((freeze.usedMilestones||[]).map(Number)),milestones=Array.from({length:Math.floor(levelInfo().level/25)},(_,index)=>(index+1)*25),dates=new Set(freeze.dates||[]);let changed=false;
       while(localDate(cursor)<localDate(yesterday)){
         cursor.setDate(cursor.getDate()+1);const date=localDate(cursor),day=cursor.getDay();
         if(day===0||day===6){
-          const productive=dailySeconds(date)>=Math.max(1,Number(state.settings.minQualifying)||10)*60;
+          const productive=(byDate()[date]||[]).length>0;
           if(!productive&&!dates.has(date)){
-            const milestone=Array.from({length:earned},(_,index)=>(index+1)*10).find(value=>!used.has(value));
+            const milestone=milestones.find(value=>!used.has(value));
             if(milestone){used.add(milestone);dates.add(date);freeze.usedMilestones=[...used].sort((a,b)=>a-b);freeze.dates=[...dates].sort();changed=true;}
           }
         }
@@ -843,7 +843,7 @@
     const breadcrumb=shell.querySelector('.breadcrumbs > b');if(breadcrumb)breadcrumb.textContent=page==='member-profile'?'Member profile':(nav.find(item=>item[0]===page)?.[1]||'Overview');
     const languageButton=shell.querySelector('.language-switch');if(languageButton){languageButton.innerHTML=icon('globe')+(state.settings.language==='fr'?'FR':'EN')+icon('chevronDown');languageButton.setAttribute('aria-label',state.settings.language==='fr'?'Choisir la langue':'Choose language');languageButton.setAttribute('aria-expanded',String(languageMenuOpen));}const languageMenu=shell.querySelector('.language-menu');if(languageMenu){languageMenu.hidden=!languageMenuOpen;languageMenu.querySelectorAll('[data-language]').forEach(option=>option.setAttribute('aria-checked',String(option.dataset.language===state.settings.language)));}const mailbox=shell.querySelector('.notification-anchor');if(mailbox){const items=notificationItems(),read=notificationReadIds(),unread=items.filter(item=>!read.has(item.id)).length,badge=mailbox.querySelector('.notification-unread-badge'),trigger=mailbox.querySelector('[data-action="notifications-toggle"]'),popover=mailbox.querySelector('.notification-popover');if(badge){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread);}if(trigger){trigger.setAttribute('aria-expanded',String(notificationsOpen));trigger.setAttribute('aria-label',unread?(state.settings.language==='fr'?'Notifications, '+unread+' non lues':'Notifications, '+unread+' unread'):(state.settings.language==='fr'?'Notifications':'Notifications'));}if(popover){popover.hidden=!notificationsOpen;if(notificationsOpen)popover.innerHTML=notificationsMenuHTML(items,read);}}
     const themeButton=shell.querySelector('[data-action="theme-toggle"]');if(themeButton)themeButton.innerHTML=icon(light?'moon':'sun');
-    const streakValue=streakInfo().current,freezeStatus=streakFreezeStatus(),streak=shell.querySelector('.streak-pill em'),streakPill=shell.querySelector('.streak-pill'),freezeLabel=shell.querySelector('[data-freeze-count]');if(streak)streak.textContent=streakValue;if(freezeLabel){freezeLabel.textContent=freezeStatus.available?freezeStatus.available+' '+(state.settings.language==='fr'?'gel auto':'auto freeze')+(freezeStatus.available===1?'':'s'):'';freezeLabel.hidden=!freezeStatus.available;}if(streakPill){streakPill.title=freezeStatus.available?(state.settings.language==='fr'?'Les gels de week-end seront appliqu\u00e9s automatiquement':'Weekend freezes apply automatically'):(state.settings.language==='fr'?'Un gel se d\u00e9bloque tous les 10 niveaux et prot\u00e8ge automatiquement une s\u00e9rie le week-end':'One freeze unlocks every 10 levels and automatically protects your streak on weekends');streakPill.setAttribute('aria-label',streakValue+(state.settings.language==='fr'?' jours de s\u00e9rie. ':' day streak. ')+streakPill.title);}if(streakPill)streakPill.dataset.streakTier=streakValue>=30?'legendary':streakValue>=14?'hot':streakValue>=7?'strong':streakValue>0?'active':'none';
+    const streakValue=streakInfo().current,freezeStatus=streakFreezeStatus(),streak=shell.querySelector('.streak-pill em'),streakPill=shell.querySelector('.streak-pill'),freezeLabel=shell.querySelector('[data-freeze-count]');if(streak)streak.textContent=streakValue;if(freezeLabel){freezeLabel.textContent=freezeStatus.available?freezeStatus.available+' '+(state.settings.language==='fr'?'gel auto':'auto freeze')+(freezeStatus.available===1?'':'s'):'';freezeLabel.hidden=!freezeStatus.available;}if(streakPill){streakPill.title=freezeStatus.available?(state.settings.language==='fr'?'Les gels de week-end seront appliqu\u00e9s automatiquement':'Weekend freezes apply automatically'):(state.settings.language==='fr'?'Un gel se d\u00e9bloque tous les 10 niveaux et prot\u00e8ge automatiquement une s\u00e9rie le week-end':'One freeze unlocks every 25 levels and automatically protects your streak on weekends');streakPill.setAttribute('aria-label',streakValue+(state.settings.language==='fr'?' jours de s\u00e9rie. ':' day streak. ')+streakPill.title);}if(streakPill)streakPill.dataset.streakTier=streakValue>=30?'legendary':streakValue>=14?'hot':streakValue>=7?'strong':streakValue>0?'active':'none';
     const profileButton=shell.querySelector('.top-actions .avatar');if(profileButton){profileButton.className='avatar avatar-button '+levelRingClass();profileButton.innerHTML=avatarContent();}
     const mobileMenu=shell.querySelector('.mobile-menu');if(mobileMenu)mobileMenu.setAttribute('aria-expanded',String(mobileOpen));
     const content=shell.querySelector('.content');if(content){if(!forceSelectRender&&previousPage===page&&content.contains(document.activeElement)&&document.activeElement.matches('select'))pendingContentRender=true;else{pendingContentRender=false;refreshPageContent(content,previousPage===page);}}
